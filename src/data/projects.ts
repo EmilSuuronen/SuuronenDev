@@ -11,6 +11,16 @@ export type Project = {
 // Shown on the home page and the projects page. The desktop presents the same projects as apps.
 export const projects: Project[] = [
   {
+    name: "Plexonator",
+    image: "/projects/plexonator.jpg",
+    description: "Manage, control and monitor all your coding agents from the terminal, or from your phone. Supports Claude Code, Codex and Gemini.",
+    stack: "Python · Textual · psutil · PWA · Tailscale",
+    links: [
+      { label: "open", href: "https://plexonator.suuronen.dev" },
+      { label: "source", href: "https://github.com/EmilSuuronen/plexonator" },
+    ],
+  },
+  {
     name: "stepin",
     image: "/projects/stepin.jpg",
     description: "Render a photo into 3D point cloud in terminal. Interact with commands, and walk around with WASD.",
