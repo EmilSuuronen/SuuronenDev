@@ -182,6 +182,7 @@ const finnishTranslations: Record<string, string> = {
   "Turn the monitor off": "Sammuta näyttö",
   "Monitor power": "Näytön virta",
   "Contrast": "Kontrasti",
+  "Tilt with phone": "Kallista puhelimella",
   "Brightness": "Kirkkaus",
   "Tech stack": "Teknologiat",
   "Contact links": "Yhteystiedot",

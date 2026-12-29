@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 
 import { useLocale } from "../i18n/locale";
+import { createTiltTracker } from "../utils/phoneTilt";
 import type { ControlName, CrtScene } from "./crtScene";
 
 const MAX_YAW = 0.055;
@@ -75,6 +76,7 @@ type CrtMonitorProps = {
   children: ReactNode;
   onFail: () => void;
   onPowerOn: () => void;
+  phoneTilt: boolean;
   scanlines: boolean;
 };
 
@@ -90,13 +92,14 @@ function removeLoader() {
 // Shows the page inside a 3D monitor. The page stays real HTML, tilted with CSS to match the
 // WebGL camera, and the monitor is drawn over it with a hole where the picture is. The knobs and the power switch are
 // invisible HTML controls placed over the 3D ones.
-function CrtMonitor({ children, onFail, onPowerOn, scanlines }: CrtMonitorProps) {
+function CrtMonitor({ children, onFail, onPowerOn, phoneTilt, scanlines }: CrtMonitorProps) {
   const { t } = useLocale();
   const stageRef = useRef<HTMLDivElement>(null);
   const planeRef = useRef<HTMLDivElement>(null);
   const pictureRef = useRef<HTMLDivElement>(null);
   const controlRefs = useRef<Partial<Record<ControlName, HTMLElement | null>>>({});
   const requestDrawRef = useRef<() => void>(() => {});
+  const targetRef = useRef({ pitch: 0, yaw: 0 });
   const dragRef = useRef<{ value: number; x: number } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready">("loading");
   const [settings, setSettings] = useState({ brightness: 0.5, contrast: 0.5, on: true });
@@ -120,7 +123,7 @@ function CrtMonitor({ children, onFail, onPowerOn, scanlines }: CrtMonitorProps)
 
   useEffect(() => {
     const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-    const target = { pitch: 0, yaw: 0 };
+    const target = targetRef.current;
     const shown = { glow: 0, pitch: 0, switched: 1, yaw: 0 };
     // One canvas per mount: StrictMode mounts twice, and two renderers can't share a canvas.
     const canvas = document.createElement("canvas");
@@ -234,6 +237,32 @@ function CrtMonitor({ children, onFail, onPowerOn, scanlines }: CrtMonitorProps)
       canvas.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (!phoneTilt) {
+      return;
+    }
+    const target = targetRef.current;
+    const track = createTiltTracker();
+    const aim = (yaw: number, pitch: number) => {
+      // A hand is never quite still: skipping tiny changes lets the drawing rest.
+      if (Math.abs(yaw - target.yaw) + Math.abs(pitch - target.pitch) > 0.001) {
+        Object.assign(target, { pitch, yaw });
+        requestDrawRef.current();
+      }
+    };
+    const handleTilt = ({ beta, gamma, timeStamp }: DeviceOrientationEvent) => {
+      if (beta !== null && gamma !== null) {
+        const { pitch, yaw } = track(beta, gamma, window.screen.orientation?.angle ?? 0, timeStamp);
+        aim(yaw * MAX_YAW, pitch * MAX_PITCH);
+      }
+    };
+    window.addEventListener("deviceorientation", handleTilt);
+    return () => {
+      window.removeEventListener("deviceorientation", handleTilt);
+      aim(0, 0);
+    };
+  }, [phoneTilt]);
 
   useEffect(() => {
     if (status === "ready") {

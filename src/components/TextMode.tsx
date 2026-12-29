@@ -4,6 +4,8 @@ import TerminalApp from "../apps/TerminalApp";
 import { browserSections } from "../data/browserSections";
 import { contactLinks } from "../data/contactLinks";
 import { projects } from "../data/projects";
+import type { PhoneTilt } from "../hooks/usePhoneTilt";
+import { useStoredFlag } from "../hooks/useStoredFlag";
 import { useLocale } from "../i18n/locale";
 import { resetAppData } from "../utils/resetAppData";
 import ProjectsPage, { ProjectLinks } from "./ProjectsPage";
@@ -16,32 +18,10 @@ type TextModeProps = {
   onNavigate: (page: TextModePage) => void;
   onReboot: () => void;
   page: TextModePage;
+  phoneTilt?: PhoneTilt;
 };
 
 type MenuId = "contact" | "settings";
-
-// A checkbox setting remembered in localStorage.
-function useStoredFlag(key: string, fallback: boolean) {
-  const [value, setValue] = useState(() => {
-    try {
-      const stored = window.localStorage.getItem(key);
-      return stored ? stored === "on" : fallback;
-    } catch {
-      return fallback;
-    }
-  });
-
-  const toggle = () => {
-    setValue(!value);
-    try {
-      window.localStorage.setItem(key, value ? "off" : "on");
-    } catch {
-      // storage blocked: the choice lasts until reload
-    }
-  };
-
-  return [value, toggle] as const;
-}
 
 function Command({ children, id }: { children: ReactNode; id: string }) {
   return (
@@ -54,7 +34,7 @@ function Command({ children, id }: { children: ReactNode; id: string }) {
 // Sections type in one after another; delays stay short so the page is readable almost immediately.
 const reveal = (index: number) => ({ "--reveal-delay": `${index * 90}ms` }) as CSSProperties;
 
-function TextMode({ onCrtEffect, onNavigate, onReboot, page }: TextModeProps) {
+function TextMode({ onCrtEffect, onNavigate, onReboot, page, phoneTilt }: TextModeProps) {
   const { t } = useLocale();
   const about = browserSections[0];
   const [crt, toggleCrt] = useStoredFlag("suuronen.text.crt", true);
@@ -176,6 +156,12 @@ function TextMode({ onCrtEffect, onNavigate, onReboot, page }: TextModeProps) {
                   <input checked={crt} onChange={toggleCrt} type="checkbox" />
                   {t("CRT effect")}
                 </label>
+                {phoneTilt ? (
+                  <label className="textmode-menu-item">
+                    <input checked={phoneTilt.on} onChange={phoneTilt.toggle} type="checkbox" />
+                    {t("Tilt with phone")}
+                  </label>
+                ) : null}
                 <button
                   className="textmode-menu-item"
                   onClick={() => void resetAppData().then(() => window.location.reload())}
