@@ -4980,18 +4980,6 @@ button.code-live-message {
   outline: none;
 }
 
-.textmode-stack {
-  margin: 0;
-}
-
-.textmode-stack div {
-  margin-bottom: 0.6rem;
-}
-
-.textmode-stack dd {
-  margin-left: 2ch;
-}
-
 .textmode-contact li {
   display: flex;
   flex-wrap: wrap;

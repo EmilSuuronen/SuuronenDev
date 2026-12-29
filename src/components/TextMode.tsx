@@ -4,7 +4,6 @@ import TerminalApp from "../apps/TerminalApp";
 import { browserSections } from "../data/browserSections";
 import { contactLinks } from "../data/contactLinks";
 import { projects } from "../data/projects";
-import { techStackGroups } from "../data/techStackGroups";
 import { useLocale } from "../i18n/locale";
 import ProjectsPage, { ProjectLinks } from "./ProjectsPage";
 
@@ -210,19 +209,7 @@ function TextMode({ onNavigate, onReboot, page }: TextModeProps) {
           </p>
         </section>
 
-        <section aria-labelledby="textmode-stack" className="textmode-section" style={reveal(2)}>
-          <Command id="textmode-stack">cat stack.txt</Command>
-          <dl className="textmode-stack">
-            {techStackGroups.map((group) => (
-              <div key={group.label}>
-                <dt className="textmode-highlight">{t(group.label)}</dt>
-                <dd>{group.sections.flatMap((section) => section.items.map((item) => item.label)).join(", ")}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section aria-labelledby="textmode-contact" className="textmode-section" style={reveal(3)}>
+        <section aria-labelledby="textmode-contact" className="textmode-section" style={reveal(2)}>
           <Command id="textmode-contact">contact</Command>
           <ul className="textmode-list textmode-contact">
             {contactLinks.map((link) => (
@@ -242,7 +229,7 @@ function TextMode({ onNavigate, onReboot, page }: TextModeProps) {
         </section>
 
 
-        <section aria-label={t("Terminal")} className="textmode-section textmode-terminal" style={reveal(4)}>
+        <section aria-label={t("Terminal")} className="textmode-section textmode-terminal" style={reveal(3)}>
           <TerminalApp
             inline
             isActive={autoFocus && page === "/"}
