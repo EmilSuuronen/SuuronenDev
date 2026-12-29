@@ -11,6 +11,16 @@ export type Project = {
 // Shown on the home page and the projects page. The desktop presents the same projects as apps.
 export const projects: Project[] = [
   {
+    name: "Fortress",
+    image: "/projects/fortress.jpg",
+    description: "A falling-sand physics toy in retro style, written in Fortran for no reason really. Runs in the browser.",
+    stack: "Fortran · LFortran · WebAssembly",
+    links: [
+      { label: "open", href: "https://fortress.suuronen.dev" },
+      { label: "source", href: "https://github.com/EmilSuuronen/fortress" },
+    ],
+  },
+  {
     name: "Plexonator",
     image: "/projects/plexonator.jpg",
     description: "Manage, control and monitor all your coding agents from the terminal, or from your phone. Supports Claude Code, Codex and Gemini.",
