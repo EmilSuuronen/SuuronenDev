@@ -4619,8 +4619,8 @@ button.code-live-message {
 
 .textmode-page {
   width: min(48rem, calc(100% - 32px));
-  margin: 0 auto;
-  padding: clamp(1.5rem, 6vh, 4rem) 0 4rem;
+  margin: 0 12px;
+  padding: 1rem 0 4rem;
 }
 
 /* Windows 98-style title bar and menu bar, in its classic gray */
@@ -4733,6 +4733,12 @@ button.code-live-message {
   cursor: pointer;
 }
 
+button.textmode-menu-item {
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
 .textmode-menu-item input {
   margin: 0;
   accent-color: #000080;
@@ -4812,65 +4818,100 @@ button.code-live-message {
   gap: 0.4rem 1.2ch;
 }
 
-/* Settings > Left-aligned layout: hug the left edge like a real terminal. */
-.textmode--left .textmode-page {
-  margin-left: 12px;
-  padding-top: 1rem;
-}
-
-/* Projects page: cards framed like the title bar */
+/* Projects page: centred cards, each a box drawn like a terminal program's */
 .textmode-page--wide {
-  width: min(72rem, calc(100% - 32px));
+  width: auto;
 }
 
 .textmode-page h1:focus {
   outline: none;
 }
 
-/* Rows are shared between neighbouring cards, so titles, pictures, text and links line up. */
 .textmode-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 1.2rem;
+  --columns: 3;
+  --gap: 1.6em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  max-width: 76rem;
+  margin: 1.4em auto 0;
+  font-size: 0.9em;
 }
 
 .textmode-card {
-  display: grid;
-  grid-row: span 5;
-  grid-template-rows: subgrid;
-  margin-bottom: 1.2rem;
-  border: 2px solid;
-  border-color: var(--accent-strong) #000 #000 var(--accent-strong);
-  background: #14110d;
-  transition: translate 120ms, box-shadow 120ms;
+  --line: color-mix(in srgb, var(--accent) 45%, transparent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns) - 0.1px);
+  padding: 0 1em 0.9em;
 }
 
-.textmode-card:hover,
-.textmode-card:focus-within {
-  box-shadow: 0 0 0 1px var(--accent), 0 6px 22px rgba(0, 0, 0, 0.7);
-  translate: 0 -3px;
+/* The box starts halfway down the title, which sits in its top line. */
+.textmode-card::before {
+  position: absolute;
+  inset: 0.8em 0 0;
+  border: 1px solid var(--line);
+  border-top: 0;
+  content: "";
+  pointer-events: none;
 }
 
 .textmode-card-title {
-  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6ch;
+  height: 1.6em;
+  margin: 0 -1em 0.5em;
+  color: var(--text-light);
   font-size: 1em;
-  line-height: 1.4;
+  line-height: 1.6;
+}
+
+.textmode-card-title::before,
+.textmode-card-title::after {
+  flex: 1;
+  border-top: 1px solid var(--line);
+  content: "";
+}
+
+.textmode-card-title::before {
+  flex: 0 0 1.2ch;
+}
+
+.textmode-card-title span {
+  padding: 0 0.5ch;
+}
+
+/* Selected, as in a terminal menu */
+.textmode-card:hover,
+.textmode-card:focus-within {
+  --line: var(--accent-strong);
+}
+
+.textmode-card:hover .textmode-card-title span,
+.textmode-card:focus-within .textmode-card-title span {
+  background: var(--accent-strong);
+  color: #0b0906;
   text-shadow: none;
 }
 
 .textmode-card-picture {
   position: relative;
   display: block;
+  width: 100%;
   padding: 0;
+  overflow: hidden;
   border: 0;
-  border-bottom: 2px solid #000;
   background: #000;
   cursor: pointer;
 }
 
 .textmode-card-picture:focus-visible {
   outline: 2px solid var(--candy-blue);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .textmode-card-picture img {
@@ -4883,49 +4924,45 @@ button.code-live-message {
 
 .textmode-card-play {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 2.6rem;
-  text-shadow: 0 0 14px #000, 0 0 4px #000;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  padding: 0.1em 0.9em;
+  border: 1px solid var(--accent-strong);
+  background: rgba(11, 9, 6, 0.88);
+  color: var(--accent-strong);
+  font-size: 1.1em;
+  translate: -50% -50%;
 }
 
 .textmode .textmode-card > p {
   margin: 0;
-  padding: 0 0.8rem 0.5rem;
 }
 
 .textmode .textmode-card > .textmode-card-stack {
-  padding-top: 0.7rem;
-  font-size: 0.85em;
+  margin: 0.8em 0 0.4em;
+  font-size: 0.88em;
   white-space: normal;
 }
 
 .textmode .textmode-card > .textmode-links {
-  padding-bottom: 0.8rem;
+  margin-top: auto;
+  padding-top: 0.7em;
 }
 
 .textmode-school {
-  margin-top: 3rem;
-  font-size: 0.9em;
+  margin-top: 3.5rem;
 }
 
 @media (max-width: 900px) {
   .textmode-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --columns: 2;
   }
 }
 
 @media (max-width: 600px) {
   .textmode-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .textmode-card {
-    transition: none;
+    --columns: 1;
   }
 }
 
@@ -4935,10 +4972,14 @@ button.code-live-message {
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: 2px solid;
-  border-color: var(--accent-strong) #000 #000 var(--accent-strong);
+  border: 1px solid var(--accent-strong);
   background: #000;
   text-shadow: none;
+}
+
+.textmode-player .textmode-titlebar {
+  background: #14110d;
+  color: var(--accent-strong);
 }
 
 .textmode-player::backdrop {
@@ -4952,14 +4993,20 @@ button.code-live-message {
 }
 
 .textmode-player-close {
-  width: 24px;
-  height: 22px;
-  border: 2px solid;
-  border-color: var(--accent-strong) #000 #000 var(--accent-strong);
-  background: #1d1812;
-  color: var(--text-light);
+  min-width: 32px;
+  height: 28px;
+  border: 1px solid var(--accent-strong);
+  background: transparent;
+  color: var(--accent-strong);
   line-height: 1;
   cursor: pointer;
+}
+
+.textmode-player-close:hover,
+.textmode-player-close:focus-visible {
+  background: var(--accent-strong);
+  color: #0b0906;
+  outline: none;
 }
 
 /* Blue against the amber text, so links read as clickable. */
@@ -5011,6 +5058,8 @@ button.code-live-message {
 }
 
 .textmode-terminal .terminal-link {
+  overflow-wrap: anywhere;
+  white-space: normal;
   color: var(--candy-blue);
   text-decoration-color: currentColor;
   text-decoration-thickness: auto;
@@ -5374,4 +5423,262 @@ button.code-live-message {
     animation: none;
     transition: none;
   }
+}
+
+/* The page inside a 3D monitor, see CrtMonitor.tsx */
+.crt-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* A dim room: a little warm light behind the monitor, fading out towards the corners. */
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 46%, rgba(112, 84, 56, 0.34), transparent 100%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, #1b1a1c 0%, #0f0e10 60%, #060607 100%);
+}
+
+.crt-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.crt-picture {
+  position: absolute;
+  overflow: hidden;
+  container-type: size;
+  background: #000;
+}
+
+/* A little smaller than the glass, as on a real tube. crtScene.ts draws the round corners over it. */
+.crt-raster {
+  position: absolute;
+  inset: var(--crt-inset);
+  contain: paint; /* also makes position: fixed inside relative to the page */
+  container-type: size;
+}
+
+.crt-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.crt-picture .textmode {
+  border: 0; /* the monitor is the frame */
+  --bar: calc(3.2em + 10px);
+  top: var(--bar); /* the scrollbar starts below the bar instead of running into the round corner */
+  background: radial-gradient(ellipse at center, #14110d 0%, #070605 70%, #000 100%);
+  font-size: clamp(14px, 1.75cqw, 24px);
+}
+
+.crt-picture .textmode-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: var(--bar);
+  border-width: 0 0 2px; /* straight side edges would be cut off by the round corners */
+  font-size: 1em;
+}
+
+.crt-picture .textmode-bar > * {
+  font-size: 0.92em;
+}
+
+.crt-picture .textmode-bar .textmode-titlebar {
+  padding: 0.4em 1.4em 0.2em; /* clear of the round corners */
+}
+
+.crt-picture .textmode-menubar {
+  flex: 1;
+  align-items: center;
+  padding-inline: calc(1.4em - 9px); /* the buttons have 9px of their own */
+}
+
+.crt-picture .textmode-page {
+  margin-inline: 1.29em; /* in line with the title, whose letters are smaller */
+}
+
+.crt-picture .terminal-app:not(.is-interactive) .terminal-line--accent {
+  font-size: min(0.82rem, calc((100cqw - 5rem) / 33));
+}
+
+@container (max-width: 1000px) {
+  .textmode-cards {
+    --columns: 2;
+  }
+}
+
+/* As wide as the round corner, so it ends in a full curve instead of a point. */
+.crt-picture .textmode::-webkit-scrollbar {
+  width: max(16px, var(--crt-radius));
+}
+
+.crt-picture .textmode::-webkit-scrollbar-button:single-button {
+  display: none;
+}
+
+/* Phones */
+@container (max-width: 600px) {
+  .textmode-cards {
+    --columns: 1;
+  }
+
+  .crt-picture .textmode {
+    --bar: calc(3.6em + 10px);
+  }
+
+  .crt-picture .textmode-menu-button {
+    padding: 0.35em 9px;
+  }
+
+  /* Menus open across the picture instead of running off its side. */
+  .crt-picture .textmode-menu {
+    position: static;
+  }
+
+  .crt-picture .textmode-menu-popup {
+    left: 0.6em;
+    max-width: calc(100% - 1.2em);
+  }
+
+  .crt-picture .textmode-menu-item {
+    padding-block: 0.5em;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .crt-picture .textmode-page {
+    width: auto;
+    margin-inline: 1.29em 0.9em;
+  }
+}
+
+/* iPhones zoom in on smaller inputs. */
+@media (pointer: coarse) {
+  .crt-picture .terminal-app input {
+    font-size: 16px;
+  }
+}
+
+.crt-tube {
+  position: absolute;
+  inset: 0;
+}
+
+.crt-lens {
+  position: absolute;
+  inset: 0;
+  filter: url("#crt-curve");
+}
+
+/* Switching off: the picture collapses to a line, then to a dot that fades. Switching on replays the boot screen. */
+.crt-tube--off {
+  animation: crt-off 520ms cubic-bezier(0.3, 0, 0.5, 1) forwards;
+}
+
+@keyframes crt-off {
+  0% {
+    filter: var(--crt-filter);
+    transform: scale(1, 1);
+  }
+  35% {
+    filter: brightness(4);
+    transform: scale(1, 0.006);
+  }
+  65% {
+    filter: brightness(10);
+    opacity: 1;
+    transform: scale(0.012, 0.006);
+  }
+  100% {
+    filter: brightness(10);
+    opacity: 0;
+    transform: scale(0.004, 0.004);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-tube--off {
+    visibility: hidden;
+    animation: none;
+  }
+}
+
+/* The monitor draws the scanlines itself, over the whole picture. */
+.crt-picture .boot-scanlines {
+  display: none;
+}
+
+.crt-osd {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  display: grid;
+  gap: 0.35em;
+  padding: 0.6em 1em 0.7em;
+  background: rgba(0, 0, 0, 0.72);
+  color: #6dff8f;
+  font: 700 clamp(13px, 1.8cqw, 24px) / 1.2 var(--font-mono);
+  text-shadow: 0 0 8px rgba(109, 255, 143, 0.7);
+  text-transform: uppercase;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.crt-osd-bar {
+  display: flex;
+  gap: 0.2em;
+}
+
+.crt-osd-bar i {
+  width: 0.45em;
+  height: 1em;
+  background: rgba(109, 255, 143, 0.18);
+}
+
+.crt-osd-bar i.is-lit {
+  background: #6dff8f;
+  box-shadow: 0 0 6px rgba(109, 255, 143, 0.6);
+}
+
+/* Invisible, over the 3D wheels and switch */
+.crt-control {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  touch-action: none;
+}
+
+.crt-control--wheel {
+  cursor: ew-resize;
+}
+
+.crt-control--wheel::-webkit-slider-thumb {
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  appearance: none;
+}
+
+.crt-control--wheel::-moz-range-thumb {
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+}
+
+.crt-control:focus-visible {
+  outline: 2px solid #6dff8f;
+  outline-offset: -2px;
 }

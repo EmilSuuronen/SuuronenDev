@@ -1,37 +1,23 @@
-const APP_STORAGE_PREFIX = "suuronen.desktop";
+const APP_STORAGE_PREFIX = "suuronen.";
 
+function clearStorage() {
+  for (const name of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const storage = window[name];
+      Object.keys(storage)
+        .filter((key) => key.startsWith(APP_STORAGE_PREFIX))
+        .forEach((key) => storage.removeItem(key));
+    } catch {
+      // ignore storage failures
+    }
+  }
+}
+
+// Reload the page after this: open apps still hold their old state.
 export async function resetAppData() {
-  try {
-    const localStorageKeys: string[] = [];
-
-    for (let index = 0; index < window.localStorage.length; index += 1) {
-      const key = window.localStorage.key(index);
-
-      if (key?.startsWith(APP_STORAGE_PREFIX)) {
-        localStorageKeys.push(key);
-      }
-    }
-
-    localStorageKeys.forEach((key) => window.localStorage.removeItem(key));
-  } catch {
-    // ignore storage failures
-  }
-
-  try {
-    const sessionStorageKeys: string[] = [];
-
-    for (let index = 0; index < window.sessionStorage.length; index += 1) {
-      const key = window.sessionStorage.key(index);
-
-      if (key?.startsWith(APP_STORAGE_PREFIX)) {
-        sessionStorageKeys.push(key);
-      }
-    }
-
-    sessionStorageKeys.forEach((key) => window.sessionStorage.removeItem(key));
-  } catch {
-    // ignore storage failures
-  }
+  clearStorage();
+  // The terminal saves itself as the page closes; this listener was added later, so it runs after that.
+  window.addEventListener("pagehide", clearStorage);
 
   if ("caches" in window) {
     try {

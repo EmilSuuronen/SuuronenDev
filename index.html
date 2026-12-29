@@ -13,10 +13,66 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
+    <!-- The 3D monitor's files (see crtScene.ts). Starting WebGL blocks new downloads, so they are requested before it. -->
+    <link rel="preload" href="/crt/monitor.glb" as="fetch" crossorigin />
+    <link rel="preload" href="/crt/case-room.webp" as="image" crossorigin />
+    <link rel="preload" href="/crt/case-glow.webp" as="image" crossorigin />
+    <link rel="preload" href="/crt/details-room.webp" as="image" crossorigin />
+    <link rel="preload" href="/crt/details-glow.webp" as="image" crossorigin />
     <title>Suuronen.dev</title>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Shown until the 3D monitor is ready; CrtMonitor.tsx removes it. -->
+    <div id="crt-loading" role="status">
+      <style>
+        #crt-loading {
+          position: fixed;
+          inset: 0;
+          z-index: 1;
+          display: grid;
+          place-content: center;
+          gap: 14px;
+          /* the room behind the monitor, same as .crt-stage */
+          background:
+            radial-gradient(ellipse 75% 70% at 50% 46%, rgba(112, 84, 56, 0.34), transparent 100%),
+            radial-gradient(ellipse 95% 95% at 50% 50%, #1b1a1c 0%, #0f0e10 60%, #060607 100%);
+          color: #ffae5c;
+          font: 15px/1.5 "JetBrains Mono", ui-monospace, monospace;
+          text-shadow: 0 0 6px rgba(255, 174, 92, 0.6);
+        }
+        #crt-loading div {
+          width: 252px;
+          height: 16px;
+          padding: 3px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 174, 92, 0.6);
+        }
+        /* Only moves with transform, so it keeps going while scripts are busy. */
+        #crt-loading i {
+          display: block;
+          width: 70px;
+          height: 100%;
+          background: repeating-linear-gradient(90deg, #ffae5c 0 10px, transparent 10px 14px);
+          animation: crt-loading 1.6s steps(24) infinite;
+        }
+        @keyframes crt-loading {
+          from {
+            transform: translateX(-77px);
+          }
+          to {
+            transform: translateX(259px);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          #crt-loading i {
+            animation: none;
+          }
+        }
+      </style>
+      <span>Loading...</span>
+      <div><i></i></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

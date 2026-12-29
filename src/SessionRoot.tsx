@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import CrtMonitor from "./components/CrtMonitor";
 import BootSequence from "./components/desktop/BootSequence";
 import TextMode, { type TextModePage } from "./components/TextMode";
 import { getThemeVariables, useDesktopTheme } from "./hooks/useDesktopTheme";
@@ -17,11 +18,14 @@ function SessionRoot() {
   const theme = useDesktopTheme();
   const [boot, setBoot] = useState(true);
   const [page, setPage] = useState(readPage);
+  // The page sits inside a 3D monitor, or fills the window if that can't be drawn.
+  const [inMonitor, setInMonitor] = useState(true);
+  const [crtEffect, setCrtEffect] = useState(true);
 
   useEffect(() => {
     // Old /desktop and /text links still load the app; show them as home.
     if (window.location.pathname !== readPage()) {
-      window.history.replaceState(null, "", readPage());
+      window.history.replaceState(null, "", readPage() + window.location.search);
     }
     const handlePopState = () => setPage(readPage());
 
@@ -35,15 +39,27 @@ function SessionRoot() {
 
   const navigate = (next: TextModePage) => {
     if (next !== page) {
-      window.history.pushState(null, "", next);
+      window.history.pushState(null, "", next + window.location.search);
     }
     setPage(next);
   };
 
+  const content = (
+    <>
+      <TextMode onCrtEffect={inMonitor ? setCrtEffect : undefined} onNavigate={navigate} onReboot={() => setBoot(true)} page={page} />
+      {boot ? <BootSequence onDone={() => setBoot(false)} themeId={theme.currentTheme.id} /> : null}
+    </>
+  );
+
   return (
     <div className="session-root" style={getThemeVariables(theme.currentTheme)}>
-      <TextMode onNavigate={navigate} onReboot={() => setBoot(true)} page={page} />
-      {boot ? <BootSequence onDone={() => setBoot(false)} themeId={theme.currentTheme.id} /> : null}
+      {inMonitor ? (
+        <CrtMonitor onFail={() => setInMonitor(false)} onPowerOn={() => setBoot(true)} scanlines={crtEffect}>
+          {content}
+        </CrtMonitor>
+      ) : (
+        content
+      )}
     </div>
   );
 }

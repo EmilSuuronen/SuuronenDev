@@ -34,7 +34,9 @@ function ProjectCard({ onPlay, project }: { onPlay: (project: Project) => void; 
 
   return (
     <li className="textmode-card">
-      <h3 className="textmode-titlebar textmode-card-title">{project.name}</h3>
+      <h3 className="textmode-card-title">
+        <span>{project.name}/</span>
+      </h3>
       {project.video ? (
         <button
           aria-label={`${project.name}: ${t("watch demo")}`}

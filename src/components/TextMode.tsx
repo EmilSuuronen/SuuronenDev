@@ -5,11 +5,14 @@ import { browserSections } from "../data/browserSections";
 import { contactLinks } from "../data/contactLinks";
 import { projects } from "../data/projects";
 import { useLocale } from "../i18n/locale";
+import { resetAppData } from "../utils/resetAppData";
 import ProjectsPage, { ProjectLinks } from "./ProjectsPage";
 
 export type TextModePage = "/" | "/projects";
 
 type TextModeProps = {
+  // Set inside the 3D monitor, which draws the CRT effect itself, over the window frame too.
+  onCrtEffect?: (on: boolean) => void;
   onNavigate: (page: TextModePage) => void;
   onReboot: () => void;
   page: TextModePage;
@@ -51,12 +54,12 @@ function Command({ children, id }: { children: ReactNode; id: string }) {
 // Sections type in one after another; delays stay short so the page is readable almost immediately.
 const reveal = (index: number) => ({ "--reveal-delay": `${index * 90}ms` }) as CSSProperties;
 
-function TextMode({ onNavigate, onReboot, page }: TextModeProps) {
+function TextMode({ onCrtEffect, onNavigate, onReboot, page }: TextModeProps) {
   const { t } = useLocale();
   const about = browserSections[0];
   const [crt, toggleCrt] = useStoredFlag("suuronen.text.crt", true);
-  const [leftAligned, toggleLeftAligned] = useStoredFlag("suuronen.text.left", true);
   const [menu, setMenu] = useState<MenuId | null>(null);
+  useEffect(() => onCrtEffect?.(crt), [crt, onCrtEffect]);
   const menubarRef = useRef<HTMLElement>(null);
   // No autofocus on touch devices: it would pop the keyboard over the page.
   const [autoFocus] = useState(() => Boolean(window.matchMedia?.("(pointer: fine)").matches));
@@ -120,11 +123,15 @@ function TextMode({ onNavigate, onReboot, page }: TextModeProps) {
           homeScrollRef.current = event.currentTarget.scrollTop;
         }
       }}
-      className={`textmode ${crt ? "" : "textmode--no-crt"} ${leftAligned ? "textmode--left" : ""}`}
+      className={`textmode ${crt ? "" : "textmode--no-crt"}`}
     >
       <div className="textmode-screen">
-      {crt ? <div aria-hidden="true" className="boot-scanlines textmode-scanlines" /> : null}
-      <header className="textmode-bar">
+      {crt && !onCrtEffect ? <div aria-hidden="true" className="boot-scanlines textmode-scanlines" /> : null}
+      <header
+        className="textmode-bar"
+        // In the monitor the bar sits above the scrolling page, so the wheel has to be passed on.
+        onWheel={onCrtEffect && ((event) => scrollRef.current!.scrollBy(0, event.deltaY))}
+      >
         <div className="textmode-titlebar">
           <span className="textmode-titlebar-title">suuronen.dev</span>
           <span aria-hidden="true" className="textmode-titlebar-buttons">
@@ -169,10 +176,13 @@ function TextMode({ onNavigate, onReboot, page }: TextModeProps) {
                   <input checked={crt} onChange={toggleCrt} type="checkbox" />
                   {t("CRT effect")}
                 </label>
-                <label className="textmode-menu-item">
-                  <input checked={leftAligned} onChange={toggleLeftAligned} type="checkbox" />
-                  {t("Left-aligned layout")}
-                </label>
+                <button
+                  className="textmode-menu-item"
+                  onClick={() => void resetAppData().then(() => window.location.reload())}
+                  type="button"
+                >
+                  {t("Reset")}
+                </button>
               </div>
             ) : null}
           </div>
