@@ -5468,6 +5468,7 @@ button.textmode-menu-item {
 
 .crt-picture .textmode {
   border: 0; /* the monitor is the frame */
+  will-change: scroll-position; /* without it Chrome ignores the wheel on /projects, because of the 3D around it */
   --bar: calc(3.2em + 10px);
   top: var(--bar); /* the scrollbar starts below the bar instead of running into the round corner */
   background: radial-gradient(ellipse at center, #14110d 0%, #070605 70%, #000 100%);
