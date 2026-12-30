@@ -4,8 +4,11 @@ import { useLocale } from "../i18n/locale";
 import { createTiltTracker } from "../utils/phoneTilt";
 import type { ControlName, CrtScene } from "./crtScene";
 
-const MAX_YAW = 0.055;
-const MAX_PITCH = 0.035;
+const MAX_YAW = 0.08;
+const MAX_PITCH = 0.052;
+// Stronger when tilting a phone: on a small screen the same angle barely shows.
+const PHONE_MAX_YAW = 0.1;
+const PHONE_MAX_PITCH = 0.07;
 const DRAG_PX = 140; // drag distance that turns a wheel from one end to the other
 const OSD_MS = 1400;
 const OSD_STEPS = 16;
@@ -173,8 +176,9 @@ function CrtMonitor({ children, onFail, onPowerOn, phoneTilt, scanlines }: CrtMo
 
     const handleMove = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && !reducedMotion) {
+        // The side nearest the cursor comes towards the viewer.
         target.yaw = (event.clientX / window.innerWidth - 0.5) * 2 * MAX_YAW;
-        target.pitch = (event.clientY / window.innerHeight - 0.5) * -2 * MAX_PITCH;
+        target.pitch = (event.clientY / window.innerHeight - 0.5) * 2 * MAX_PITCH;
         requestDraw();
       }
     };
@@ -254,7 +258,7 @@ function CrtMonitor({ children, onFail, onPowerOn, phoneTilt, scanlines }: CrtMo
     const handleTilt = ({ beta, gamma, timeStamp }: DeviceOrientationEvent) => {
       if (beta !== null && gamma !== null) {
         const { pitch, yaw } = track(beta, gamma, window.screen.orientation?.angle ?? 0, timeStamp);
-        aim(yaw * MAX_YAW, pitch * MAX_PITCH);
+        aim(yaw * PHONE_MAX_YAW, pitch * PHONE_MAX_PITCH);
       }
     };
     window.addEventListener("deviceorientation", handleTilt);
